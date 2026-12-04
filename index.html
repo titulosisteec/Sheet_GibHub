@@ -414,59 +414,52 @@
             evaluarEstadoBotonEnviar();
         }
 
-        function actualizarOpcionesDocumentacion() {
-            const tramite = document.getElementById('tramite').value;
-            const tipoTramite = document.getElementById('tipoTramite').value;
-            const seccion = document.getElementById('seccionDocumentacion');
-            const contenedor = document.getElementById('contenedorArchivos');
+function actualizarOpcionesDocumentacion() {
+    const tramite = document.getElementById('tramite').value;
+    const tipoTramite = document.getElementById('tipoTramite').value;
+    const seccion = document.getElementById('seccionDocumentacion');
+    const contenedor = document.getElementById('contenedorArchivos');
 
-            contenedor.innerHTML = '';
-            archivosValidados = {};
+    contenedor.innerHTML = '';
+    archivosValidados = {};
 
-            const necesitaTipo = requiereTipoEmision(tramite);
-            if (!tramite || (necesitaTipo && !tipoTramite)) {
-                seccion.classList.add('hidden');
-                evaluarEstadoBotonEnviar();
-                return;
-            }
+    const necesitaTipo = requiereTipoEmision(tramite);
+    if (!tramite || (necesitaTipo && !tipoTramite)) {
+        seccion.classList.add('hidden');
+        evaluarEstadoBotonEnviar();
+        return;
+    }
 
-            seccion.classList.remove('hidden');
-            let requisitos = ["1-PARTIDA DE NACIMIENTO", "2-COPIA DNI (Frente y Dorso", "3-ANALÍTICO SECUNDARIO(Frente y Dorso, sin incluir Diploma)", "4-CONSTANCIA DE CUIL", "5-COMPROBANTE DE PAGO"];
+    seccion.classList.remove('hidden');
+    let requisitos = [
+        "1-PARTIDA DE NACIMIENTO",
+        "2-COPIA DNI",
+        "3-ANALÍTICO SECUNDARIO",
+        "4-CONSTANCIA DE CUIL",
+        "5-COMPROBANTE DE PAGO"
+    ];
 
-            requisitos.forEach((etiqueta, idx) => {
-                const idField = 'file_' + idx;
-                archivosValidados[idField] = false;
-                const div = document.createElement('div');
-                div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3";
-                div.innerHTML = `
-                    <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
-                    <div class="flex items-center gap-3">
-                        <input type="file" id="${idField}" accept="application/pdf" onchange="validarArchivo('${idField}')" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:bg-indigo-100 file:text-indigo-800">
-                        <span id="icon_${idField}" class="text-2xl text-slate-300"><i class="fa-solid fa-circle-xmark text-red-500"></i></span>
-                    </div>
-                `;
-                contenedor.appendChild(div);
-            });
-            evaluarEstadoBotonEnviar();
-        }
+    const tipoNorm = String(tipoTramite || "").toUpperCase().trim();
+    if (necesitaTipo && (tipoNorm === "DUPLICADO" || tipoNorm === "TRIPLICADO")) {
+        requisitos.push("6-DENUNCIA DE EXTRAVÍO");
+    }
 
-        function validarArchivo(idField) {
-            const fileInput = document.getElementById(idField);
-            const iconSpan = document.getElementById('icon_' + idField);
-            const file = fileInput.files[0];
-
-            if (!file || file.type !== 'application/pdf' || file.size > 1048576) {
-                if (file && file.size > 1048576) alert('El archivo supera 1 MB.');
-                if (file && file.type !== 'application/pdf') alert('Debe ser formato PDF.');
-                fileInput.value = '';
-                archivosValidados[idField] = false;
-                iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
-            } else {
-                archivosValidados[idField] = true;
-                iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
-            }
-            evaluarEstadoBotonEnviar();
-        }
+    requisitos.forEach((etiqueta, idx) => {
+        const idField = 'file_' + idx;
+        archivosValidados[idField] = false;
+        const div = document.createElement('div');
+        div.className = "p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3";
+        div.innerHTML = `
+            <div class="flex-1"><label class="block text-sm font-bold text-slate-800">${etiqueta} *</label></div>
+            <div class="flex items-center gap-3">
+                <input type="file" id="${idField}" accept="application/pdf" onchange="validarArchivo('${idField}')" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:bg-indigo-100 file:text-indigo-800">
+                <span id="icon_${idField}" class="text-2xl text-slate-300"><i class="fa-solid fa-circle-xmark text-red-500"></i></span>
+            </div>
+        `;
+        contenedor.appendChild(div);
+    });
+    evaluarEstadoBotonEnviar();
+}
 
         function evaluarEstadoBotonEnviar() {
             const btn = document.getElementById('btnEnviar');
